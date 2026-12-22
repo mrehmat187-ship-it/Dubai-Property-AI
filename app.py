@@ -32,12 +32,17 @@ st.markdown("---")
 st.header("1️⃣ DLD Fee & Net Rental Yield Calculator")
 rent = st.number_input("Expected Annual Rent (AED)", value=75000, step=5000)
 service_charge = st.number_input("Annual Service Charges (AED)", value=15000, step=1000)
-
 dld_fee = est_price * 0.04
-net_yield = ((rent - service_charge) / (est_price + dld_fee)) * 100
 
-st.write(f"**Predicted Price:** {est_price:,} AED | **4% DLD Fee:** {dld_fee:,.0f} AED")
-st.subheader(f"📊 True Net Yield: {round(net_yield, 2)}%")
+agency_fee = est_price * 0.02
+net_yield = ((rent - service_charge) / (est_price + dld_fee + agency_fee)) * 100
+payback_years = round((est_price + dld_fee + agency_fee) / (rent - service_charge), 1)
+
+st.write(f"**Predicted Price:** {est_price:,} AED | **4% DLD:** {dld_fee:,.0f} AED | **2% Agency:** {agency_fee:,.0f} AED")
+st.subheader(f"📊 True Net Yield: {round(net_yield, 2)}% | ⏳ Payback: {payback_years} Years")
+
+
+
 
 st.header("2️⃣ AI Deal Winner or Loss Trap Alert")
 if net_yield >= 6.0:
