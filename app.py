@@ -13,7 +13,7 @@ data = pd.DataFrame({
 })
 model = RandomForestRegressor(n_estimators=50, random_state=42)
 model.fit(data[['sqft', 'rooms']], data['price'])
-st.image("Dubai.jpg", use_container_width=True)
+st.image("Dubai.jpg", width=250)
 
 st.title("🏙️ Dubai Property AI — Commercial ROI Engine")
 st.caption("Built by **Aysha | Rehmat AI** | Investment & Risk Intelligence")
