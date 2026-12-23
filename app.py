@@ -1,87 +1,121 @@
 import streamlit as st
 import pandas as pd
-from sklearn.ensemble import RandomForestRegressor
+import numpy as np
 import matplotlib.pyplot as plt
+from sklearn.ensemble import RandomForestRegressor
 
-st.set_page_config(page_title="Dubai Property AI Hub", layout="centered")
+st.set_page_config(page_title="Dubai Property AI — Commercial ROI Engine v2", page_icon="🏙️", layout="wide")
 
-# Auto-train Dubai Property AI Model cleanly (no version mismatch ever!)
-data = pd.DataFrame({
-    'sqft': [450,750, 1000, 1300, 1800, 2500, 3500, 5000, 8000],
-    'rooms': [1, 1, 2, 2, 3, 3, 4, 5, 7],
-    'price': [650000, 950000, 1300000, 1600000, 2100000, 2900000, 3800000, 4800000, 10500000]
-})
-model = RandomForestRegressor(n_estimators=50, random_state=42)
-model.fit(data[['sqft', 'rooms']], data['price'])
-st.image("Dubai.jpg", width=250)
+# 1. Self-Training AI Engine (DLD Market Benchmark)
+@st.cache_resource
+def train_model():
+    data = pd.DataFrame({
+        "Area_Code": [1, 1, 1, 2, 2, 2, 3, 3, 3],
+        "Sqft": [750, 1200, 1800, 800, 1300, 1900, 650, 1100, 1600],
+        "Bedrooms": [1, 2, 3, 1, 2, 3, 1, 2, 3],
+        "Price": [1850000, 2900000, 4400000, 1550000, 2400000, 3650000, 820000, 1220000, 1780000]
+    })
+    X = data[["Area_Code", "Sqft", "Bedrooms"]]
+    y = data["Price"]
+    model = RandomForestRegressor(n_estimators=50, random_state=42)
+    model.fit(X, y)
+    return model
 
-st.title("🏙️ Dubai Property AI — Commercial ROI Engine")
-st.caption("Built by **Aysha | Rehmat AI** | Investment & Risk Intelligence")
+model = train_model()
 
-st.header("🔮 AI Property Price Predictor")
-col_a, col_b = st.columns(2)
-with col_a:
-    sqft = st.number_input("Enter Area (Sqft)", min_value=300, max_value=10000, value=1000, step=50)
-with col_b:
-    rooms = st.number_input("Enter Number of Rooms", min_value=1, max_value=10, value=2, step=1)
+st.title("🏙️ Dubai Property AI — Commercial ROI & Stress-Test Engine (v2)")
+st.markdown("**Built by Aysha Data & AI Hub** | Real-Time Valuation, 4% DLD + 2% Agency Costs, Payback Years & Year-3 Service Charge Stress-Test")
 
-est_price = int(model.predict(pd.DataFrame({'sqft': [sqft], 'rooms': [rooms]}))[0])
-if st.button("Predict Price"):
-    st.success(f"Estimated Price: **{est_price:,} AED**")
+# 2. Sidebar Inputs
+st.sidebar.header("🏢 Property & Stress-Test Inputs")
+area_map = {"Downtown Dubai": 1, "Dubai Marina": 2, "JVC": 3}
+area = st.sidebar.selectbox("Select Dubai Area", list(area_map.keys()), index=2)
+sqft = st.sidebar.slider("Property Size (Sqft)", 450, 2500, 900, step=50)
+bedrooms = st.sidebar.selectbox("Bedrooms", [1, 2, 3], index=0)
 
-st.markdown("---")
-st.header("1️⃣ DLD Fee & Net Rental Yield Calculator")
-rent = st.number_input("Expected Annual Rent (AED)", value=75000, step=5000)
-service_charge = st.number_input("Annual Service Charges (AED)", value=15000, step=1000)
+annual_rent = st.sidebar.number_input("Expected Annual Rent (AED)", min_value=30000, max_value=500000, value=78000, step=2000)
+service_charge = st.sidebar.number_input("Year-1 Annual Service Charge (AED)", min_value=3000, max_value=80000, value=12000, step=1000)
+sc_growth = st.sidebar.slider("Annual Service Charge Escalation (%/yr)", 0.0, 15.0, 5.0, step=0.5)
+rent_growth = st.sidebar.slider("Annual Rent Growth (%/yr)", 0.0, 15.0, 4.0, step=0.5)
+
+# 3. Core Financial & Break-Even Calculations
+est_price = float(model.predict([[area_map[area], sqft, bedrooms]])[0])
 dld_fee = est_price * 0.04
-
 agency_fee = est_price * 0.02
-net_yield = ((rent - service_charge) / (est_price + dld_fee + agency_fee)) * 100
-payback_years = round((est_price + dld_fee + agency_fee) / (rent - service_charge), 1)
+total_cost = est_price + dld_fee + agency_fee
 
-st.write(f"**Predicted Price:** {est_price:,} AED | **4% DLD:** {dld_fee:,.0f} AED | **2% Agency:** {agency_fee:,.0f} AED")
-st.subheader(f"📊 True Net Yield: {round(net_yield, 2)}% | ⏳ Payback: {payback_years} Years")
+net_profit_y1 = annual_rent - service_charge
+net_yield_y1 = (net_profit_y1 / total_cost) * 100
+payback_years = total_cost / net_profit_y1 if net_profit_y1 > 0 else 99.9
 
+# Year-3 Stress-Test Calculation
+rent_y3 = annual_rent * ((1 + rent_growth / 100) ** 2)
+sc_y3 = service_charge * ((1 + sc_growth / 100) ** 2)
+net_yield_y3 = ((rent_y3 - sc_y3) / total_cost) * 100
 
+# 4. Top KPI Cards
+c1, c2, c3, c4 = st.columns(4)
+c1.metric("AI Estimated Price", f"AED {est_price:,.0f}")
+c2.metric("All-In Cost (4% DLD + 2% Agency)", f"AED {total_cost:,.0f}", f"Fees: AED {dld_fee + agency_fee:,.0f}")
+c3.metric("Year-1 Net Yield vs Year-3", f"{net_yield_y1:.2f}%", f"Yr-3: {net_yield_y3:.2f}%")
+c4.metric("Break-Even (Payback Years)", f"{payback_years:.1f} Yrs")
 
-
-st.header("2️⃣ AI Deal Winner or Loss Trap Alert")
-if net_yield >= 6.0:
-    st.success("🟢 GREEN ALERT: Deal Winner! (Strong Dubai ROI above 6% Benchmark)")
+# 5. Red / Green Commercial Deal Alert (with Year-3 Trap Detection)
+if net_yield_y1 >= 6.0 and net_yield_y3 >= 6.0:
+    st.success(f"🟢 DEAL WINNER: Strong {net_yield_y1:.2f}% Year-1 Net Yield and holds {net_yield_y3:.2f}% in Year 3 even with {sc_growth:.1f}%/yr service charge inflation!")
+elif net_yield_y1 >= 6.0 and net_yield_y3 < 6.0:
+    st.warning(f"🟡 YEAR-3 MARGIN SQUEEZE: Starts green at {net_yield_y1:.2f}%, but {sc_growth:.1f}%/yr rising service charges compress yield to {net_yield_y3:.2f}% by Year 3.")
 else:
-    st.error("🔴 RED ALERT: Loss Trap! (Below 6% Dubai Market Benchmark)")
+    st.error(f"🔴 LOSS TRAP: Net Yield is {net_yield_y1:.2f}% (below 6% Dubai benchmark) with {payback_years:.1f} years payback.")
 
-st.header("3️⃣ Side-by-Side 2-Property Battle Mode")
-col1, col2 = st.columns(2)
-with col1:
-    jvc_yield = st.number_input("JVC Net Yield (%)", value=6.8, step=0.1)
-with col2:
-    downtown_yield = st.number_input("Downtown Net Yield (%)", value=5.2, step=0.1)
+st.divider()
 
-if jvc_yield > downtown_yield:
-    st.info("🏆 WINNER: JVC Property gives higher ROI!")
-elif downtown_yield > jvc_yield:
-    st.info("🏆 WINNER: Downtown Property gives higher ROI!")
-else:
-    st.info("🤝 TIE: Both areas give equal ROI!")
+# 6. Dynamic 2-Area Battle Mode (Compare Any 2 Dubai Areas)
+st.subheader("⚔️ Live 2-Area Battle Mode (Compare Any Dubai Areas)")
+b_col1, b_col2 = st.columns(2)
+with b_col1:
+    area_a = st.selectbox("Property A Area", list(area_map.keys()), index=0, key="ba")
+with b_col2:
+    area_b = st.selectbox("Property B Area", list(area_map.keys()), index=2, key="bb")
 
-st.header("4️⃣ 5-Year Dubai Property Wealth Growth (2026–2030)")
-years = [2026, 2027, 2028, 2029, 2030]
-wealth = [est_price * (1.08 ** i) for i in range(5)]
+rent_rates = {"Downtown Dubai": 0.055, "Dubai Marina": 0.068, "JVC": 0.088}
+price_a = float(model.predict([[area_map[area_a], sqft, bedrooms]])[0]) * 1.06
+price_b = float(model.predict([[area_map[area_b], sqft, bedrooms]])[0]) * 1.06
+yield_a = ((price_a * rent_rates[area_a] - service_charge) / price_a) * 100
+yield_b = ((price_b * rent_rates[area_b] - service_charge) / price_b) * 100
 
-fig, ax = plt.subplots()
-ax.plot(years, wealth, marker="o", color="green")
-ax.set_title("5-Year Dubai Property Wealth Growth")
-ax.set_ylabel("Property Value (AED)")
+battle_df = pd.DataFrame({
+    "Metric": ["All-In Acquisition Cost (AED)", "Estimated Net Yield (%)", "Estimated Payback (Years)"],
+    area_a: [f"AED {price_a:,.0f}", f"{yield_a:.2f}%", f"{100/yield_a:.1f} Yrs" if yield_a > 0 else "N/A"],
+    area_b: [f"AED {price_b:,.0f}", f"{yield_b:.2f}%", f"{100/yield_b:.1f} Yrs" if yield_b > 0 else "N/A"]
+})
+st.table(battle_df)
+
+# 7. 5-Year Cashflow & Service Charge Escalation Chart
+st.subheader("📈 5-Year Net Cashflow vs Service Charge Escalation")
+years = [1, 2, 3, 4, 5]
+net_cashflows = [
+    (annual_rent * ((1 + rent_growth / 100) ** (y - 1))) - (service_charge * ((1 + sc_growth / 100) ** (y - 1)))
+    for y in years
+]
+fig, ax = plt.subplots(figsize=(8, 3.2))
+ax.plot(years, net_cashflows, marker="o", linewidth=2.5, color="#00A86B", label="Net Annual Rent After Service Charge")
+ax.set_xticks(years)
+ax.set_xlabel("Ownership Year")
+ax.set_ylabel("Net Profit (AED)")
+ax.set_title(f"{area} — 5-Year Net Income Trajectory ({sc_growth:.1f}%/yr Service Charge Growth)")
+ax.grid(True, linestyle="--", alpha=0.5)
+ax.legend()
 st.pyplot(fig)
 
-st.header("5️⃣ Instant Client Report & B2B Inquiry")
-winner = "JVC" if jvc_yield >= downtown_yield else "Downtown"
-report_text = f"DUBAI AI REPORT | (Generated by Aysha | Rehmat AI - aysha-dubai-property.streamlit.app) | Price: {est_price:,} AED | Net Yield: {round(net_yield, 2)}% | Payback: {payback_years} Yrs | Winner: {winner}"
-st.code(report_text)
-
-st.download_button("📥 Download Client Report (.txt)", data=report_text, file_name="Dubai_Property_AI_Report.txt")
-st.markdown("---")
-st.success("💼 **Want this Custom AI Engine for Your Real Estate Agency? Contact Aysha Data & AI Hub on LinkedIn!**")
-st.link_button("Want this Custom AI Engine for Your Agency? Message Aysha on LinkedIn", "https://linkedin.com")
-    
+# 8. Client Report & Direct LinkedIn Inquiry
+st.divider()
+st.subheader("📩 Client Advisory & Custom AI Inquiry")
+report_text = (
+    f"DUBAI PROPERTY AI REPORT — {area} ({sqft} Sqft, {bedrooms} BR)\n"
+    f"Estimated Price: AED {est_price:,.0f} | All-In Cost (4% DLD + 2% Agency): AED {total_cost:,.0f}\n"
+    f"Year-1 Net Yield: {net_yield_y1:.2f}% | Year-3 Stress-Tested Yield: {net_yield_y3:.2f}%\n"
+    f"Break-Even Payback: {payback_years:.1f} Years"
+)
+st.download_button("📄 Download Instant Client Report (.txt)", data=report_text, file_name="Dubai_Property_AI_Report.txt")
+st.link_button("💬 Contact Aysha Data & AI Hub on LinkedIn", "https://linkedin.com")
