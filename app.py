@@ -83,4 +83,5 @@ st.code(report_text)
 st.download_button("📥 Download Client Report (.txt)", data=report_text, file_name="Dubai_Property_AI_Report.txt")
 st.markdown("---")
 st.success("💼 **Want this Custom AI Engine for Your Real Estate Agency? Contact Aysha Data & AI Hub on LinkedIn!**")
+st.link_button("Want this Custom AI Engine for Your Agency? Message Aysha on LinkedIn", "https://linkedin.com")
     
