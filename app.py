@@ -115,7 +115,8 @@ report_text = (
     f"DUBAI PROPERTY AI REPORT — {area} ({sqft} Sqft, {bedrooms} BR)\n"
     f"Estimated Price: AED {est_price:,.0f} | All-In Cost (4% DLD + 2% Agency): AED {total_cost:,.0f}\n"
     f"Year-1 Net Yield: {net_yield_y1:.2f}% | Year-3 Stress-Tested Yield: {net_yield_y3:.2f}%\n"
-    f"Break-Even Payback: {payback_years:.1f} Years"
+    f"Break-Even Payback: {payback_years:.1f} Years\n"
+    f"Prepared by : Aysha | Aysha Data & AI Hub (UAE)"
 )
 st.download_button("📄 Download Instant Client Report (.txt)", data=report_text, file_name="Dubai_Property_AI_Report.txt")
 st.link_button("💬 Contact Aysha Data & AI Hub on LinkedIn", "https://linkedin.com")
