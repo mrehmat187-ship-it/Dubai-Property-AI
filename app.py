@@ -119,3 +119,17 @@ report_text = (
 )
 st.download_button("📄 Download Instant Client Report (.txt)", data=report_text, file_name="Dubai_Property_AI_Report.txt")
 st.link_button("💬 Contact Aysha Data & AI Hub on LinkedIn", "https://linkedin.com")
+st.markdown("---")
+st.subheader("🛡️ Blue Ocean Shield: Off-Plan Handover Delay & RERA Risk")
+delay_months = st.slider("Expected Handover Delay (Months)", 0, 18, 6, step=6)
+delay_loss = (net_annual_rent / 12) * delay_months
+new_payback = payback_years + (delay_months / 12)
+
+col_d1, col_d2 = st.columns(2)
+col_d1.metric("💸 Rent Lost Due to Delay", f"AED {delay_loss:,.0f}", delta=f"-{delay_months} Months", delta_color="inverse")
+col_d2.metric("⏳ Revised Payback Period", f"{new_payback:.1f} Yrs", delta=f"+{delay_months/12:.1f} Yrs", delta_color="inverse")
+
+if delay_months >= 6:
+    st.warning("⚠️ Off-Plan Risk Alert: Always verify RERA Project Number & DLD Escrow Account before paying!")
+else:
+    st.success("✅ Ready / On-Time Handover: Immediate rental cashflow active!")
