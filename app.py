@@ -121,7 +121,7 @@ st.download_button("📄 Download Instant Client Report (.txt)", data=report_tex
 st.link_button("💬 Contact Aysha Data & AI Hub on LinkedIn", "https://linkedin.com")
 st.markdown("---")
 st.subheader("🛡️ Blue Ocean Shield: Off-Plan Handover Delay & RERA Risk")
-delay_months = st.slider("Expected Handover Delay (Months)", 0, 18, 6, step=6)
+delay_months = st.slider("Expected Handover Delay (Months)", 0, 18, 6, step=1)
 delay_loss = (total_cost * (net_yield_y1 / 100) / 12 ) * delay_months
 new_payback =  payback_years + (delay_months / 12)
 
