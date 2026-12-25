@@ -123,7 +123,7 @@ st.markdown("---")
 st.subheader("🛡️ Blue Ocean Shield: Off-Plan Handover Delay & RERA Risk")
 delay_months = st.slider("Expected Handover Delay (Months)", 0, 18, 6, step=6)
 delay_loss = (total_cost * (net_yield_y1 / 100) / 12 ) * delay_months
-new_payback =  payback_years_y1 + (delay_months / 12)
+new_payback =  payback_years + (delay_months / 12)
 
 col_d1, col_d2 = st.columns(2)
 col_d1.metric("💸 Rent Lost Due to Delay", f"AED {delay_loss:,.0f}", delta=f"-{delay_months} Months", delta_color="inverse")
