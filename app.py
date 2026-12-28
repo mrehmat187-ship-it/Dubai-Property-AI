@@ -72,3 +72,21 @@ if stress_yield >= 6.0:
     st.success(f"✅ DEAL WINNER: Even under a {delay_months}-month handover delay and {vacancy_buffer}% vacancy buffer, stressed net yield holds strong at {stress_yield:.2f}%!")
 else:
     st.error(f"🚨 LOSS TRAP ALERT: Factoring in {sc_per_sqft} AED/sq ft DLD service charges, {empty_months} pre-tenant vacant months, and a {delay_months}-month delay drops net yield to {stress_yield:.2f}%.")
+st.divider()
+st.subheader("📄 Institutional Client Advisory Report")
+report_text = f"""============================================================
+DUBAI PROPERTY AI v3 — INSTITUTIONAL ROI & RERA RISK REPORT
+============================================================
+Community: {area_name} | Size: {sqft} Sq Ft
+AI Estimated Price: AED {est_price:,.0f}
+4% DLD + 2% Agency Fee: AED {(dld_fee + agency_fee):,.0f}
+Pre-Tenant Holding Service Charge ({empty_months} mos): AED {pre_tenant_sc:,.0f}
+All-In Capital Deployed: AED {total_capital:,.0f}
+------------------------------------------------------------
+Base Net Yield: {base_yield:.2f}% | Payback: {base_payback:.1f} Years
+Stressed Net Yield ({delay_months}m delay + {vacancy_buffer}% vacancy): {stress_yield:.2f}% | Payback: {stress_payback:.1f} Years
+------------------------------------------------------------
+Prepared & Signed By: Aysha Data & AI Hub (UAE)
+============================================================"""
+st.code(report_text, language="text")
+st.download_button("⬇️ Download Official Client Report (.txt)", report_text, file_name=f"Dubai_Property_v3_{area_name[:10]}.txt")
